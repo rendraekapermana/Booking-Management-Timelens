@@ -1,5 +1,5 @@
 import { supabase } from "../lib/supabase";
-import { defaultInvoiceSettings } from "../lib/mock/mockData.js";
+import { defaultInvoiceSettings } from "../lib/appDefaults.js";
 
 export const invoiceSettingsService = {
   // Ambil pengaturan dari Supabase

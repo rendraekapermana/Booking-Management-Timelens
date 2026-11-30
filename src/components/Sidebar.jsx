@@ -1,5 +1,5 @@
 import React from "react";
-import { studioProfile } from "../lib/mock/mockData.js"; // Pastikan path ini benar
+import { studioProfile } from "../lib/appDefaults.js";
 
 export default function Sidebar({
   currentView,

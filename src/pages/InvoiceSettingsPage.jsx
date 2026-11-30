@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { defaultInvoiceSettings } from "../lib/mock/mockData.js";
+import { defaultInvoiceSettings } from "../lib/appDefaults.js";
 import { invoiceSettingsService } from "../services/invoiceSettingsService.js";
 import InvoiceTemplateTab from "../components/invoice/InvoiceTemplateTab.jsx";
 import ReceiptTemplateTab from "../components/invoice/ReceiptTemplateTab.jsx";

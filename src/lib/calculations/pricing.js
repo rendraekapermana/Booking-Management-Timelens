@@ -2,7 +2,7 @@
  * Pricing Calculations for Timelens Photobooth Atelier
  */
 
-import { pricingOptions } from '../mock/mockData.js';
+import { pricingOptions } from '../appDefaults.js';
 
 /**
  * Calculates complete pricing breakdown for a booking

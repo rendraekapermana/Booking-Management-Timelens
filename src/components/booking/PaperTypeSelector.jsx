@@ -1,6 +1,5 @@
 import React from 'react';
-import { pricingOptions } from '../../lib/mock/mockData.js';
-import { formatIDR } from '../../lib/formatters.js';
+import { pricingOptions } from '../../lib/appDefaults.js';
 
 export default function PaperTypeSelector({
   selected,
@@ -22,7 +21,6 @@ export default function PaperTypeSelector({
             }`}
           >
             <div>
-              <img src="" alt="" />
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-serif font-bold text-sm text-[#090100]">
                   {paper.name}

@@ -21,8 +21,6 @@ import IntegrationsPage from "./pages/IntegrationsPage.jsx";
 import { syncBookingToGoogleCalendar } from "./services/calendarSync.js";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 
-import { initialIncomingOrders, initialExpenses } from "./lib/mock/mockData.js";
-
 const isPublicBookingHash = (hash = window.location.hash) =>
   hash === "#book/main-atelier" || hash === "#public-booking";
 
@@ -35,18 +33,12 @@ export default function App() {
     isPublicBookingHash() ? "public-booking" : "login",
   );
   const [bookings, setBookings] = useState([]);
-  const [incomingOrders, setIncomingOrders] = useState([]);
-  const [expenses, setExpenses] = useState(initialExpenses);
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [expenseToEdit, setExpenseToEdit] = useState(null);
   const [expenseBooking, setExpenseBooking] = useState(null);
   const [isNewBookingModalOpen, setIsNewBookingModalOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [toast, setToast] = useState(null);
-
-  useEffect(() => {
-    setIncomingOrders(bookings);
-  }, [bookings]);
 
   // --- CEK SESI SUPABASE ---
   useEffect(() => {
@@ -173,9 +165,7 @@ export default function App() {
       if (typeof param === "object") {
         setSelectedBooking(param);
       } else {
-        const found =
-          bookings.find((b) => b.id === param) ||
-          incomingOrders.find((o) => o.id === param);
+        const found = bookings.find((b) => b.id === param);
         if (found) setSelectedBooking(found);
       }
     }
@@ -234,115 +224,11 @@ export default function App() {
     setSelectedBooking(updated);
   };
 
-  const handleUpdateOrderStatus = async (orderId, newStatus) => {
-    const order = incomingOrders.find((item) => item.id === orderId);
-    if (!order) return;
-
-    const updated = { ...order, status: newStatus };
-    const updatedOrders = incomingOrders.map((item) =>
-      item.id === orderId ? updated : item,
-    );
-    setIncomingOrders(updatedOrders);
-
-    let calendarSyncMessage = `Status pesanan diperbarui menjadi ${newStatus}.`;
-    if (newStatus === "Confirmed" || newStatus === "Fully Paid") {
-      const syncResult = await syncBookingToGoogleCalendar(updated);
-      if (syncResult.error) {
-        showToast(
-          `Status diperbarui, tetapi sinkronisasi Google Calendar gagal: ${syncResult.error}`,
-          "error",
-        );
-        return;
-      }
-      if (syncResult.migrationFailures > 0) {
-        showToast(
-          "Status diperbarui, tetapi sebagian akun Google lama perlu dihubungkan ulang.",
-          "error",
-        );
-        return;
-      }
-      if (syncResult.failedCount > 0) {
-        showToast(
-          `Status diperbarui, tetapi sinkronisasi gagal untuk ${syncResult.failedCount} akun Google.`,
-          "error",
-        );
-        return;
-      }
-      if (syncResult.accountCount > 0) {
-        calendarSyncMessage = `Status: ${newStatus}. Jadwal masuk ke Google Calendar!`;
-      } else {
-        calendarSyncMessage = `Status pesanan diperbarui menjadi ${newStatus}. Belum ada akun Google yang terhubung.`;
-      }
-    }
-
-    showToast(calendarSyncMessage, "success");
-  };
-
-  const handleSelectBookingFromOrder = (order) => {
-    const newBooking = {
-      id: `BK-2024-${Math.floor(100 + Math.random() * 900)}`,
-      eventName: order.eventTitle,
-      displayTitle: order.eventTitle,
-      customerName: order.clientName,
-      customerTitle: "Client",
-      customerPhone: order.clientPhone || "+62 812-3344-5566",
-      customerEmail: order.clientEmail,
-      date: order.eventDate,
-      dateFormatted: order.eventDateFormatted,
-      time: order.eventTime,
-      duration: order.duration.replace("Photobooth ", ""),
-      durationHours: 4,
-      guestCount: 250,
-      venueName: order.venueName,
-      venueAddress: order.venueDetail,
-      venueDetail: order.venueDetail,
-      status: "Confirmed",
-      packageConfig: order.duration,
-      paperSpecs: "Matte Cream Archival Foil Stamped Cards",
-      backdrop: "Satin Red",
-      paperType: "Photostrip (2x6)",
-      frameDesign: "Dibuatkan oleh Timelens",
-      totalPrice: order.packageTotal || 3500000,
-      downPayment: Math.round((order.packageTotal || 3500000) * 0.5),
-      remainingDue: Math.round((order.packageTotal || 3500000) * 0.5),
-      isTodayActive: false,
-      opsCount: 2,
-      orderRef: `#TL-${Math.floor(8800 + Math.random() * 100)}`,
-    };
-    setBookings([newBooking, ...bookings]);
-    setSelectedBooking(newBooking);
-    navigate("booking-detail");
-  };
-
-  const handleAddExpense = (newExpense) => {
-    if (expenseToEdit) {
-      setExpenses(
-        expenses.map((e) => (e.id === newExpense.id ? newExpense : e)),
-      );
-      setExpenseToEdit(null);
-    } else {
-      setExpenses([newExpense, ...expenses]);
-    }
-  };
-
-  const handleDeleteExpense = (id) => {
-    setExpenses(expenses.filter((e) => e.id !== id));
-  };
-
-  const handleAddNewPublicOrder = (order) => {
-    setIncomingOrders([order, ...incomingOrders]);
-    showToast(
-      `Formulir reservasi untuk "${order.eventTitle}" berhasil disinkronkan ke studio!`,
-    );
-  };
-
   // 1. PUBLIC FORM DIPERBOLEHKAN (TIDAK TERKUNCI)
   if (currentView === "public-booking") {
     return (
       <>
         <PublicBookingPage
-          onNavigate={navigate}
-          onAddNewOrder={handleAddNewPublicOrder}
           onShowToast={showToast}
         />
         {toast && (
@@ -425,7 +311,6 @@ export default function App() {
           {currentView === "dashboard" && (
             <DashboardPage
               bookings={bookings}
-              incomingOrders={incomingOrders}
               onNavigate={navigate}
               onSelectBooking={(b) => setSelectedBooking(b)}
               onSelectOrder={() => navigate("incoming-orders")}
@@ -443,10 +328,7 @@ export default function App() {
 
           {currentView === "incoming-orders" && (
             <IncomingOrdersPage
-              incomingOrders={incomingOrders}
-              onUpdateOrderStatus={handleUpdateOrderStatus}
               onNavigate={navigate}
-              onSelectBookingFromOrder={handleSelectBookingFromOrder}
               onShowToast={showToast}
             />
           )}
@@ -462,9 +344,7 @@ export default function App() {
 
           {currentView === "expenses" && (
             <ExpensesPage
-              expenses={expenses}
               onNavigate={navigate}
-              onDeleteExpense={handleDeleteExpense}
               onEditExpense={(item) => setExpenseToEdit(item)}
               onShowToast={showToast}
             />

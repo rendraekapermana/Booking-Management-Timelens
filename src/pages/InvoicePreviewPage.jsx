@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { formatIDR } from "../lib/formatters.js";
 import { invoiceSettingsService } from "../services/invoiceSettingsService.js";
-import { defaultInvoiceSettings } from "../lib/mock/mockData.js";
+import { defaultInvoiceSettings } from "../lib/appDefaults.js";
 import DocumentToolbar from "../components/invoice/DocumentToolbar.jsx";
 
 export default function InvoicePreviewPage({
@@ -44,17 +44,15 @@ export default function InvoicePreviewPage({
   }
 
   // variabel dinamis berdasarkan pengaturan
-  const studioName = settings?.studioName || "Timelens Photobooth";
-  const studioAddress =
-    settings?.studioAddress ||
-    "Jl. Wijaya II No. 42, Kebayoran Baru, Jakarta Selatan 12160";
-  const bankName = settings?.bankName || "BCA";
-  const accountNum = settings?.accountNum || "8830921144";
-  const accountName = settings?.accountName || "PT Timelens Kreasi Abadi";
-  const bankName2 = settings?.bankName2 || "JAGO";
-  const accountNum2 = settings?.accountNum2 || "8830492110";
-  const bankName3 = settings?.bankName3 || "MANDIRI";
-  const accountNum3 = settings?.accountNum3 || "1640003054543";
+  const studioName = settings?.studioName || "Timelens Photobooth Atelier";
+  const studioAddress = settings?.studioAddress || "";
+  const bankName = settings?.bankName || "";
+  const accountNum = settings?.accountNum || "";
+  const accountName = settings?.accountName || "";
+  const bankName2 = settings?.bankName2 || "";
+  const accountNum2 = settings?.accountNum2 || "";
+  const bankName3 = settings?.bankName3 || "";
+  const accountNum3 = settings?.accountNum3 || "";
   const paymentInstruction =
     settings?.paymentInstruction ||
     "Mohon cantumkan Nomor Invoice pada berita transfer.";
@@ -289,32 +287,36 @@ export default function InvoicePreviewPage({
               { bank: bankName, account: accountNum },
               { bank: bankName2, account: accountNum2 },
               { bank: bankName3, account: accountNum3 },
-            ].map(({ bank, account }) => (
-              <div
-                key={`${bank}-${account}`}
-                className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-[#d3c3be]/30 pb-4 last:border-b-0 last:pb-0"
-              >
-                <div className="space-y-1">
-                  <span className="font-semibold text-[#855230]">{bank}</span>
-                  <div className="flex items-center gap-2 font-mono font-bold text-sm text-[#090100]">
-                    <span>{account}</span>
-                    <span className="text-xs font-normal font-sans text-[#504440]">
-                      a.n. {accountName}
-                    </span>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopyAccount(bank, account)}
-                  className="px-3 py-1.5 bg-[#f6f3ee] hover:bg-[#ebe8e3] text-[#855230] border border-[#d3c3be]/50 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            ]
+              .filter(({ bank, account }) => bank && account)
+              .map(({ bank, account }) => (
+                <div
+                  key={`${bank}-${account}`}
+                  className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-[#d3c3be]/30 pb-4 last:border-b-0 last:pb-0"
                 >
-                  <span className="material-symbols-outlined text-[15px]">
-                    content_copy
-                  </span>
-                  <span>Salin Rekening</span>
-                </button>
-              </div>
-            ))}
+                  <div className="space-y-1">
+                    <span className="font-semibold text-[#855230]">
+                      {bank}
+                    </span>
+                    <div className="flex items-center gap-2 font-mono font-bold text-sm text-[#090100]">
+                      <span>{account}</span>
+                      <span className="text-xs font-normal font-sans text-[#504440]">
+                        a.n. {accountName}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyAccount(bank, account)}
+                    className="px-3 py-1.5 bg-[#f6f3ee] hover:bg-[#ebe8e3] text-[#855230] border border-[#d3c3be]/50 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                  >
+                    <span className="material-symbols-outlined text-[15px]">
+                      content_copy
+                    </span>
+                    <span>Salin Rekening</span>
+                  </button>
+                </div>
+              ))}
           </div>
           {paymentInstruction && (
             <p className="text-[11px] text-[#504440] mt-4">

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { studioProfile } from "../lib/mock/mockData.js";
+import { studioProfile } from "../lib/appDefaults.js";
 import LoginForm from "../components/LoginForm.jsx";
 import RegisterForm from "../components/RegisterForm.jsx";
 import ForgotPasswordForm from "../components/ForgotPasswordForm.jsx"; // Import komponen baru

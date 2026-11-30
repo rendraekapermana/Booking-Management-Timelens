@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { formatDateID } from "../lib/formatters.js";
-import { studioProfile } from "../lib/mock/mockData.js";
+import { studioProfile } from "../lib/appDefaults.js";
 import { useBookingPricing } from "../hooks/useBookingPricing.js";
 import { bookingService } from "../services/bookingService.js";
 
@@ -14,11 +14,7 @@ import {
   OrderSummary,
 } from "../components/booking/BookingFormSections.jsx";
 
-export default function PublicBookingPage({
-  onNavigate,
-  onAddNewOrder,
-  onShowToast,
-}) {
+export default function PublicBookingPage({ onShowToast }) {
   const [formData, setFormData] = useState({
     clientName: "",
     clientEmail: "",

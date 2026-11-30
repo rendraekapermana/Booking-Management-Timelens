@@ -9,15 +9,15 @@ export default function NewBookingModal({ isOpen, onClose, onAddBooking }) {
     clientPhone: '',
     eventName: '',
     eventType: 'Wedding',
-    date: '2024-11-20',
-    time: '18:00 – 22:00',
+    date: '',
+    time: '',
     duration: '4 Jam',
     venueName: '',
     venueAddress: '',
     paperType: 'Photostrip (2x6)',
     backdrop: 'Satin Red',
     frameDesign: 'Dibuatkan oleh Timelens',
-    guestCount: 250,
+    guestCount: '',
     notes: ''
   });
 
@@ -45,23 +45,21 @@ export default function NewBookingModal({ isOpen, onClose, onAddBooking }) {
     if (!formData.eventName || !formData.clientName) return;
 
     const newBooking = {
-      id: `BK-2024-${Math.floor(100 + Math.random() * 900)}`,
       eventName: formData.eventName,
       eventType: formData.eventType,
       displayTitle: formData.eventName,
       customerName: formData.clientName,
       customerTitle: `${formData.eventType} Host`,
-      customerPhone: formData.clientPhone || '+62 812-0000-0000',
-      customerEmail: formData.clientEmail || 'client@example.com',
+      customerPhone: formData.clientPhone,
+      customerEmail: formData.clientEmail,
       date: formData.date,
       dateFormatted: formatDateEN(formData.date),
       time: formData.time,
       duration: formData.duration,
-      durationHours: parseInt(formData.duration) || 4,
-      guestCount: parseInt(formData.guestCount) || 250,
-      venueName: formData.venueName || 'The Glasshouse, Senayan',
-      venueAddress: formData.venueAddress || 'Jakarta',
-      venueDetail: 'Ground Floor Ballroom',
+      durationHours: parseInt(formData.duration) || 0,
+      guestCount: parseInt(formData.guestCount) || 0,
+      venueName: formData.venueName,
+      venueAddress: formData.venueAddress,
       status: 'Confirmed',
       packageConfig: `Photobooth ${formData.duration} + Custom Backdrop`,
       paperSpecs: `${formData.paperType} Foil Stamped`,
@@ -73,7 +71,6 @@ export default function NewBookingModal({ isOpen, onClose, onAddBooking }) {
       remainingDue: totalCalculated - dpAmount,
       isTodayActive: false,
       opsCount: 2,
-      orderRef: `#TL-${Math.floor(8800 + Math.random() * 100)}`
     };
 
     onAddBooking(newBooking);

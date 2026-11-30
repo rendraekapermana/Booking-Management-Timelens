@@ -1,5 +1,5 @@
 import React from 'react';
-import { pricingOptions } from '../../lib/mock/mockData.js';
+import { pricingOptions } from '../../lib/appDefaults.js';
 import { formatIDR } from '../../lib/formatters.js';
 
 export default function FrameDesignSelector({

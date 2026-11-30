@@ -7,7 +7,7 @@ const mapToUI = (dbItem) => ({
   displayTitle: dbItem.service_type || "Event Booking",
   eventType: dbItem.event_type || "",
   customerName: dbItem.customer_name || "Tanpa Nama",
-  customerEmail: dbItem.customer_email || "client@example.com",
+  customerEmail: dbItem.customer_email || "",
   customerPhone: dbItem.customer_phone || "-",
   date: dbItem.booking_date || "",
   dateFormatted: dbItem.booking_date || "",

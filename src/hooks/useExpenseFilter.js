@@ -9,7 +9,7 @@ import { useMemo } from 'react';
  * @param {string} filters.query
  * @returns {Object} { filteredExpenses, totalCalculated }
  */
-export function useExpenseFilter(expenses = [], { category = 'all', period = '2024-10', query = '' }) {
+export function useExpenseFilter(expenses = [], { category = 'all', period = 'all', query = '' }) {
   return useMemo(() => {
     const q = query.toLowerCase().trim();
 

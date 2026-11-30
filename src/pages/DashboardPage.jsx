@@ -4,7 +4,6 @@ import Badge from "../components/ui/Badge.jsx";
 
 export default function DashboardPage({
   bookings = [],
-  incomingOrders = [],
   onNavigate,
   onSelectBooking,
   onSelectOrder,
@@ -17,9 +16,6 @@ export default function DashboardPage({
     year: "numeric",
   });
 
-  // Gabungkan sumber data
-  const allOrders = incomingOrders.length > 0 ? incomingOrders : bookings;
-
   // 2. Filter & Urutkan Upcoming Events dari tanggal terdekat
   const upcomingEvents = bookings
     .filter((b) => b.status === "Confirmed" || b.status === "Fully Paid")
@@ -27,14 +23,14 @@ export default function DashboardPage({
     .slice(0, 4);
 
   // 3. Filter Permintaan Pending
-  const pendingRequests = allOrders
+  const pendingRequests = bookings
     .filter((o) => (o.status || "").toLowerCase() === "pending")
     .slice(0, 2);
 
   const totalUpcomingCount = bookings.filter(
     (b) => b.status === "Confirmed" || b.status === "Fully Paid",
   ).length;
-  const totalPendingCount = allOrders.filter(
+  const totalPendingCount = bookings.filter(
     (o) => (o.status || "").toLowerCase() === "pending",
   ).length;
 
