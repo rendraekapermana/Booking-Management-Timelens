@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useGoogleLogin } from "@react-oauth/google";
+import { GoogleOAuthProvider, useGoogleLogin } from "@react-oauth/google";
 import {
   connectGoogleAccount,
   disconnectGoogleAccount,
@@ -8,7 +8,7 @@ import {
   storeGoogleAccountMetadata,
 } from "../services/googleTokenService.js";
 
-export default function IntegrationsPage({ onShowToast }) {
+function IntegrationsPageContent({ onShowToast }) {
   const [connectedAccounts, setConnectedAccounts] = useState([]);
   const [isLoadingAccounts, setIsLoadingAccounts] = useState(true);
   const [autoSyncEnabled, setAutoSyncEnabled] = useState(true);
@@ -35,6 +35,7 @@ export default function IntegrationsPage({ onShowToast }) {
             "error",
           );
         }
+
       } finally {
         if (isCurrentRequest) setIsLoadingAccounts(false);
       }
@@ -263,5 +264,13 @@ export default function IntegrationsPage({ onShowToast }) {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function IntegrationsPage({ onShowToast }) {
+  return (
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+      <IntegrationsPageContent onShowToast={onShowToast} />
+    </GoogleOAuthProvider>
   );
 }
