@@ -2,14 +2,28 @@ import React from "react";
 import { formatIDR } from "../../lib/formatters.js";
 
 export default function MonthlyRevenueChart({ bookings = [], expenses = [] }) {
-  const allMonths = [
-    ...new Set([
-      ...bookings.map((b) => (b.date ? b.date.substring(0, 7) : "")),
-      ...expenses.map((e) => (e.date ? e.date.substring(0, 7) : "")),
-    ]),
-  ]
-    .filter(Boolean)
-    .sort();
+  const monthlyTotals = new Map();
+  const getMonthTotals = (date) => {
+    const monthKey = date.substring(0, 7);
+    if (!monthlyTotals.has(monthKey)) {
+      monthlyTotals.set(monthKey, { revenue: 0, expenses: 0 });
+    }
+    return monthlyTotals.get(monthKey);
+  };
+
+  for (const booking of bookings) {
+    if (booking.date) {
+      getMonthTotals(booking.date).revenue += Number(booking.totalPrice || 0);
+    }
+  }
+
+  for (const expense of expenses) {
+    if (expense.date) {
+      getMonthTotals(expense.date).expenses += Number(expense.amount || 0);
+    }
+  }
+
+  const allMonths = [...monthlyTotals.keys()].sort();
 
   if (allMonths.length === 0) {
     return (
@@ -20,21 +34,7 @@ export default function MonthlyRevenueChart({ bookings = [], expenses = [] }) {
   }
 
   const chartData = allMonths.map((monthKey) => {
-    const monthBookings = bookings.filter(
-      (b) => b.date && b.date.startsWith(monthKey),
-    );
-    const monthExpenses = expenses.filter(
-      (e) => e.date && e.date.startsWith(monthKey),
-    );
-
-    const revenue = monthBookings.reduce(
-      (sum, b) => sum + Number(b.totalPrice || 0),
-      0,
-    );
-    const exp = monthExpenses.reduce(
-      (sum, e) => sum + Number(e.amount || 0),
-      0,
-    );
+    const { revenue, expenses: exp } = monthlyTotals.get(monthKey);
     const net = revenue - exp;
 
     const [year, month] = monthKey.split("-");

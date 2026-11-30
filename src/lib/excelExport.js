@@ -1,6 +1,3 @@
-import ExcelJS from "exceljs";
-import { saveAs } from "file-saver";
-
 /**
  * Fungsi untuk men-generate dan mengunduh laporan eksekutif dalam bentuk Excel.
  * Dipisahkan secara modular agar UI komponen tetap bersih.
@@ -26,6 +23,10 @@ export const generateReportsExcel = async (reportData, onShowToast) => {
   if (onShowToast) onShowToast("Mempersiapkan Laporan Excel...", "success");
 
   try {
+    const [{ default: ExcelJS }, { saveAs }] = await Promise.all([
+      import("exceljs"),
+      import("file-saver"),
+    ]);
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet("Laporan");
 

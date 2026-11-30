@@ -1,28 +1,46 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { bookingService, fetchBookings } from "./services/bookingService";
 import { supabase } from "./lib/supabase.js"; // Pastikan import supabase
 import Sidebar from "./components/Sidebar.jsx";
 import Header from "./components/Header.jsx";
-import NewBookingModal from "./components/NewBookingModal.jsx";
 import Toast from "./components/Toast.jsx";
 
-import DashboardPage from "./pages/DashboardPage.jsx";
-import CalendarPage from "./pages/CalendarPage.jsx";
-import IncomingOrdersPage from "./pages/IncomingOrdersPage.jsx";
-import BookingDetailPage from "./pages/BookingDetailPage.jsx";
-import ExpensesPage from "./pages/ExpensesPage.jsx";
-import AddExpensePage from "./pages/AddExpensePage.jsx";
-import ReportsPage from "./pages/ReportsPage.jsx";
-import InvoiceSettingsPage from "./pages/InvoiceSettingsPage.jsx";
-import InvoicePreviewPage from "./pages/InvoicePreviewPage.jsx";
-import PublicBookingPage from "./pages/PublicBookingPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
-import IntegrationsPage from "./pages/IntegrationsPage.jsx";
 import { syncBookingToGoogleCalendar } from "./services/calendarSync.js";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 
+const NewBookingModal = lazy(() => import("./components/NewBookingModal.jsx"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
+const CalendarPage = lazy(() => import("./pages/CalendarPage.jsx"));
+const IncomingOrdersPage = lazy(
+  () => import("./pages/IncomingOrdersPage.jsx"),
+);
+const BookingDetailPage = lazy(() => import("./pages/BookingDetailPage.jsx"));
+const ExpensesPage = lazy(() => import("./pages/ExpensesPage.jsx"));
+const AddExpensePage = lazy(() => import("./pages/AddExpensePage.jsx"));
+const ReportsPage = lazy(() => import("./pages/ReportsPage.jsx"));
+const InvoiceSettingsPage = lazy(
+  () => import("./pages/InvoiceSettingsPage.jsx"),
+);
+const InvoicePreviewPage = lazy(
+  () => import("./pages/InvoicePreviewPage.jsx"),
+);
+const PublicBookingPage = lazy(() => import("./pages/PublicBookingPage.jsx"));
+const IntegrationsPage = lazy(() => import("./pages/IntegrationsPage.jsx"));
+
 const isPublicBookingHash = (hash = window.location.hash) =>
   hash === "#book/main-atelier" || hash === "#public-booking";
+
+function PageLoading() {
+  return (
+    <div
+      role="status"
+      className="flex min-h-48 items-center justify-center text-sm text-[#655a54]"
+    >
+      Memuat halaman...
+    </div>
+  );
+}
 
 export default function App() {
   // --- STATE OTENTIKASI & USER ---
@@ -93,6 +111,7 @@ export default function App() {
       } else {
         setIsAuthenticated(false);
         setCurrentUser(null);
+        setBookings([]);
         if (!isPublicBookingHash()) {
           setCurrentView("login");
         }
@@ -102,16 +121,23 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // --- LOAD DATA BOKING & ROUTING ---
   useEffect(() => {
+    if (!isAuthenticated) return undefined;
+
+    let isCurrentRequest = true;
     const loadData = async () => {
       const data = await fetchBookings();
-      if (data) {
-        setBookings(data);
-      }
+      if (isCurrentRequest && data) setBookings(data);
     };
-    loadData();
 
+    loadData();
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [isAuthenticated]);
+
+  // --- ROUTING ---
+  useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.replace("#", "");
       if (isPublicBookingHash()) {
@@ -228,9 +254,9 @@ export default function App() {
   if (currentView === "public-booking") {
     return (
       <>
-        <PublicBookingPage
-          onShowToast={showToast}
-        />
+        <Suspense fallback={<PageLoading />}>
+          <PublicBookingPage onShowToast={showToast} />
+        </Suspense>
         {toast && (
           <Toast
             message={toast.message}
@@ -307,86 +333,94 @@ export default function App() {
           />
         </div>
 
-        <main className="relative min-w-0 pt-16 print:pt-0 flex-1 w-full px-4 sm:px-6 lg:px-8 print:px-0 pb-12 print:pb-0">
-          {currentView === "dashboard" && (
-            <DashboardPage
-              bookings={bookings}
-              onNavigate={navigate}
-              onSelectBooking={(b) => setSelectedBooking(b)}
-              onSelectOrder={() => navigate("incoming-orders")}
-            />
-          )}
+        <Suspense fallback={<PageLoading />}>
+          <main className="relative min-w-0 pt-16 print:pt-0 flex-1 w-full px-4 sm:px-6 lg:px-8 print:px-0 pb-12 print:pb-0">
+            {currentView === "dashboard" && (
+              <DashboardPage
+                bookings={bookings}
+                onNavigate={navigate}
+                onSelectBooking={(b) => setSelectedBooking(b)}
+                onSelectOrder={() => navigate("incoming-orders")}
+              />
+            )}
 
-          {currentView === "calendar" && (
-            <CalendarPage
-              bookings={bookings}
-              onNavigate={navigate}
-              onSelectBooking={(b) => setSelectedBooking(b)}
-              onShowToast={showToast}
-            />
-          )}
+            {currentView === "calendar" && (
+              <CalendarPage
+                bookings={bookings}
+                onNavigate={navigate}
+                onSelectBooking={(b) => setSelectedBooking(b)}
+                onShowToast={showToast}
+              />
+            )}
 
-          {currentView === "incoming-orders" && (
-            <IncomingOrdersPage
-              onNavigate={navigate}
-              onShowToast={showToast}
-            />
-          )}
+            {currentView === "incoming-orders" && (
+              <IncomingOrdersPage
+                onNavigate={navigate}
+                onShowToast={showToast}
+              />
+            )}
 
-          {currentView === "booking-detail" && (
-            <BookingDetailPage
-              booking={selectedBooking || bookings[0] || {}}
-              onNavigate={navigate}
-              onUpdateBooking={handleUpdateBooking}
-              onShowToast={showToast}
-            />
-          )}
+            {currentView === "booking-detail" && (
+              <BookingDetailPage
+                booking={selectedBooking || bookings[0] || {}}
+                onNavigate={navigate}
+                onUpdateBooking={handleUpdateBooking}
+                onShowToast={showToast}
+              />
+            )}
 
-          {currentView === "expenses" && (
-            <ExpensesPage
-              onNavigate={navigate}
-              onEditExpense={(item) => setExpenseToEdit(item)}
-              onShowToast={showToast}
-            />
-          )}
+            {currentView === "expenses" && (
+              <ExpensesPage
+                onNavigate={navigate}
+                onEditExpense={(item) => setExpenseToEdit(item)}
+                onShowToast={showToast}
+              />
+            )}
 
-          {currentView === "add-expense" && (
-            <AddExpensePage
-              onNavigate={navigate}
-              expenseToEdit={expenseToEdit}
-              bookingForExpense={expenseBooking}
-              onShowToast={showToast}
-            />
-          )}
+            {currentView === "add-expense" && (
+              <AddExpensePage
+                onNavigate={navigate}
+                expenseToEdit={expenseToEdit}
+                bookingForExpense={expenseBooking}
+                onShowToast={showToast}
+              />
+            )}
 
-          {currentView === "reports" && <ReportsPage onShowToast={showToast} />}
+            {currentView === "reports" && (
+              <ReportsPage onShowToast={showToast} />
+            )}
 
-          {currentView === "integrations" && (
-            <IntegrationsPage onShowToast={showToast} />
-          )}
+            {currentView === "integrations" && (
+              <IntegrationsPage onShowToast={showToast} />
+            )}
 
-          {currentView === "invoice-settings" && (
-            <InvoiceSettingsPage
-              onNavigate={navigate}
-              onShowToast={showToast}
-            />
-          )}
+            {currentView === "invoice-settings" && (
+              <InvoiceSettingsPage
+                onNavigate={navigate}
+                onShowToast={showToast}
+              />
+            )}
 
-          {currentView === "invoice-preview" && (
-            <InvoicePreviewPage
-              booking={selectedBooking}
-              onNavigate={navigate}
-              onShowToast={showToast}
-            />
-          )}
-        </main>
+            {currentView === "invoice-preview" && (
+              <InvoicePreviewPage
+                booking={selectedBooking}
+                onNavigate={navigate}
+                onShowToast={showToast}
+              />
+            )}
+          </main>
+        </Suspense>
       </div>
 
-      <NewBookingModal
-        isOpen={isNewBookingModalOpen}
-        onClose={() => setIsNewBookingModalOpen(false)}
-        onAddBooking={handleAddBooking}
-      />
+      {isNewBookingModalOpen && (
+        <Suspense fallback={null}>
+          <NewBookingModal
+            isOpen={isNewBookingModalOpen}
+            onClose={() => setIsNewBookingModalOpen(false)}
+            onAddBooking={handleAddBooking}
+          />
+        </Suspense>
+      )}
 
       <div className="print:hidden">
         {toast && (
