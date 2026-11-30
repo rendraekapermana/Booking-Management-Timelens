@@ -1,7 +1,14 @@
 import React from "react";
 import { studioProfile } from "../lib/mock/mockData.js"; // Pastikan path ini benar
 
-export default function Sidebar({ currentView, onNavigate, onLogout, user }) {
+export default function Sidebar({
+  currentView,
+  onNavigate,
+  onLogout,
+  user,
+  isOpen = false,
+  onClose,
+}) {
   const mainNav = [
     { id: "dashboard", label: "Dashboard", icon: "dashboard" },
     { id: "calendar", label: "Calendar", icon: "calendar_today" },
@@ -60,9 +67,14 @@ export default function Sidebar({ currentView, onNavigate, onLogout, user }) {
   const userInitial = userName.charAt(0).toUpperCase();
 
   return (
-    <aside className="fixed left-0 top-0 h-full w-72 bg-[#f6f3ee] border-r border-[#d3c3be]/60 z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.03)] select-none">
+    <aside
+      id="app-sidebar"
+      className={`fixed left-0 top-0 h-full w-72 max-w-[85vw] bg-[#f6f3ee] border-r border-[#d3c3be]/60 z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.03)] select-none transition-transform duration-200 lg:translate-x-0 ${
+        isOpen ? "translate-x-0" : "-translate-x-full"
+      }`}
+    >
       <div className="flex flex-col flex-1 overflow-y-auto px-6 pt-6 pb-4">
-        <div className="flex items-center gap-3 pb-6 border-b border-[#d3c3be]/40">
+        <div className="flex items-center justify-between gap-3 pb-6 border-b border-[#d3c3be]/40">
           <button
             type="button"
             onClick={() => onNavigate("dashboard")}
@@ -73,6 +85,14 @@ export default function Sidebar({ currentView, onNavigate, onLogout, user }) {
               alt="Timelens"
               className="h-8 w-auto object-contain"
             />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close navigation menu"
+            className="inline-flex items-center justify-center p-2 rounded-lg text-[#504440] hover:bg-[#ebe8e3] lg:hidden"
+          >
+            <span className="material-symbols-outlined">close</span>
           </button>
         </div>
 

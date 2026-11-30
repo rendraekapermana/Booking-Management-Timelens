@@ -16,6 +16,8 @@ const fulfillJson = (route, body, status = 200) =>
 test("register, manage a booking, and visit the studio workflows", async ({
   page,
 }) => {
+  test.setTimeout(60_000);
+
   const bookings = [];
   const expenses = [];
   const errors = [];
@@ -259,7 +261,58 @@ test("register, manage a booking, and visit the studio workflows", async ({
     await expect(
       page.getByRole("heading", { name: "Upcoming Events" }),
     ).toBeVisible();
+
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const tableContainer = document.querySelector("main table")
+            ?.parentElement;
+          return (
+            tableContainer !== null &&
+            tableContainer !== undefined &&
+            tableContainer.scrollWidth <= tableContainer.clientWidth
+          );
+        }),
+      )
+      .toBe(true);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const sidebar = page.locator("#app-sidebar");
+    const menuButton = page.getByRole("button", {
+      name: "Open navigation menu",
+    });
+    await expect(menuButton).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      )
+      .toBe(true);
+    await menuButton.click();
+    await expect
+      .poll(() => sidebar.evaluate((element) => element.getBoundingClientRect().left))
+      .toBe(0);
+
     await page.getByRole("button", { name: "Calendar" }).click();
+    await expect
+      .poll(() =>
+        sidebar.evaluate((element) => element.getBoundingClientRect().right),
+      )
+      .toBeLessThanOrEqual(0);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      )
+      .toBe(true);
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect(menuButton).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 720 });
+
     const currentMonth = page.locator("main h1").first();
     const originalMonth = await currentMonth.textContent();
     await page.getByRole("button", { name: /Next/ }).click();

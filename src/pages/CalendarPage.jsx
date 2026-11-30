@@ -115,7 +115,7 @@ export default function CalendarPage({
                 className="p-2 text-[#504440] hover:text-[#090100] hover:bg-[#f6f3ee] rounded-lg transition-colors cursor-pointer flex items-center gap-1 text-xs font-semibold"
                 title="Bulan Sebelumnya"
               >
-                <span className="material-symbols-outlined text-[18px]">
+                <span className="material-symbols-outlined w-[18px] shrink-0 overflow-hidden text-[18px]">
                   chevron_left
                 </span>
                 <span className="hidden sm:inline">Prev</span>
@@ -132,7 +132,7 @@ export default function CalendarPage({
                 title="Bulan Berikutnya"
               >
                 <span className="hidden sm:inline">Next</span>
-                <span className="material-symbols-outlined text-[18px]">
+                <span className="material-symbols-outlined w-[18px] shrink-0 overflow-hidden text-[18px]">
                   chevron_right
                 </span>
               </button>
@@ -247,13 +247,13 @@ export default function CalendarPage({
       {/* Main View Area: Calendar Grid + Drawer */}
       <div className="relative w-full flex flex-col lg:flex-row items-start gap-6">
         {/* Calendar Grid Canvas */}
-        <div className="flex-1 w-full bg-[#ffffff] rounded-xl shadow-xs border border-[#d3c3be]/40 p-4 transition-all duration-300">
+        <div className="flex-1 min-w-0 w-full bg-[#ffffff] rounded-xl shadow-xs border border-[#d3c3be]/40 p-2 sm:p-4 transition-all duration-300">
           {/* Weekday Headers */}
-          <div className="grid grid-cols-7 gap-2 mb-2 pb-2">
+          <div className="grid grid-cols-7 gap-0.5 sm:gap-2 mb-2 pb-2">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
               <div
                 key={day}
-                className="text-center text-xs uppercase tracking-wider text-[#855230] font-semibold py-2 bg-[#f6f3ee] rounded-lg"
+                className="text-center text-[9px] sm:text-xs uppercase tracking-wider text-[#855230] font-semibold py-2 bg-[#f6f3ee] rounded-lg"
               >
                 {day}
               </div>
@@ -261,13 +261,13 @@ export default function CalendarPage({
           </div>
 
           {/* Dynamic Days Matrix */}
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-7 gap-0.5 sm:gap-2">
             {monthDays.map((item) => {
               if (item.isEmpty) {
                 return (
                   <div
                     key={item.id}
-                    className="min-h-[110px] p-2 bg-[#f6f3ee]/20 rounded-lg opacity-40"
+                    className="min-h-[58px] sm:min-h-[110px] p-1 sm:p-2 bg-[#f6f3ee]/20 rounded-lg opacity-40"
                   ></div>
                 );
               }
@@ -285,7 +285,7 @@ export default function CalendarPage({
                       handleSelectEvent(item.events[0].id);
                     }
                   }}
-                  className={`min-h-[110px] p-2 rounded-lg flex flex-col justify-between transition-all ${
+                  className={`min-h-[58px] sm:min-h-[110px] p-1 sm:p-2 rounded-lg flex flex-col justify-between transition-all ${
                     hasEvents
                       ? "cursor-pointer hover:bg-[#f6f3ee]"
                       : "bg-[#f6f3ee]/20"
@@ -299,17 +299,17 @@ export default function CalendarPage({
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className={`text-xs font-semibold ${item.isToday ? "text-[#855230] font-bold" : "text-[#504440]"}`}
+                      className={`text-[10px] sm:text-xs font-semibold ${item.isToday ? "text-[#855230] font-bold" : "text-[#504440]"}`}
                     >
                       {String(item.dayNumber).padStart(2, "0")}
                     </span>
                     {item.isToday && (
-                      <span className="text-[9px] font-bold text-[#855230] bg-[#855230]/10 px-1 py-0.2 rounded">
+                      <span className="hidden sm:inline text-[9px] font-bold text-[#855230] bg-[#855230]/10 px-1 py-0.2 rounded">
                         TODAY
                       </span>
                     )}
                     {hasEvents && !item.isToday && (
-                      <span className="text-[9px] text-[#855230] font-semibold">
+                      <span className="text-[8px] sm:text-[9px] text-[#855230] font-semibold">
                         {item.events.length} EVENT
                         {item.events.length > 1 ? "S" : ""}
                       </span>
@@ -325,15 +325,15 @@ export default function CalendarPage({
                           e.stopPropagation();
                           handleSelectEvent(evt.id);
                         }}
-                        className="w-full text-left p-1.5 rounded bg-[#f4ebe1] hover:bg-[#ebdfd3] shadow-xs relative overflow-hidden group border border-[#d3c3be]/30"
+                        className="w-full min-w-0 text-left p-0.5 sm:p-1.5 rounded bg-[#f4ebe1] hover:bg-[#ebdfd3] shadow-xs relative overflow-hidden group border border-[#d3c3be]/30"
                       >
                         <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#855230]"></div>
                         <div className="pl-1.5">
-                          <span className="block text-[11px] leading-tight text-[#2c1810] font-bold truncate">
+                          <span className="block text-[8px] sm:text-[11px] leading-tight text-[#2c1810] font-bold truncate">
                             {evt.time || "10:00"} ·{" "}
                             {evt.eventName || evt.displayTitle}
                           </span>
-                          <span className="block text-[10px] text-[#504440] truncate">
+                          <span className="hidden sm:block text-[10px] text-[#504440] truncate">
                             {evt.venueName || "Studio"}
                           </span>
                         </div>

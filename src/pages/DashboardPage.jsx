@@ -98,9 +98,9 @@ export default function DashboardPage({
       </div>
 
       {/* Main Grid: Upcoming Events & Recent Requests */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 2xl:grid-cols-12 gap-8 items-start">
         {/* Left Column: Upcoming Events Table (8 cols) */}
-        <div className="lg:col-span-8 flex flex-col gap-4">
+        <div className="2xl:col-span-8 flex flex-col gap-4">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-baseline gap-3">
               <h2 className="text-xl text-[#090100] font-serif font-semibold">
@@ -120,23 +120,23 @@ export default function DashboardPage({
           </div>
 
           <div className="bg-[#ffffff] rounded-xl shadow-sm overflow-hidden border border-[#d3c3be]/30">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+            <div className="overflow-hidden">
+              <table className="w-full table-fixed text-left border-collapse">
                 <thead>
                   <tr className="bg-[#f6f3ee]/60 border-b border-[#d3c3be]/30">
-                    <th className="py-4 px-6 text-xs text-[#504440] tracking-wider uppercase font-semibold">
+                    <th className="py-3 px-2 sm:px-3 xl:px-4 text-[10px] sm:text-xs text-[#504440] tracking-wider uppercase font-semibold">
                       Date & Time
                     </th>
-                    <th className="py-4 px-6 text-xs text-[#504440] tracking-wider uppercase font-semibold">
+                    <th className="py-3 px-2 sm:px-3 xl:px-4 text-[10px] sm:text-xs text-[#504440] tracking-wider uppercase font-semibold">
                       Event & Host
                     </th>
-                    <th className="py-4 px-6 text-xs text-[#504440] tracking-wider uppercase font-semibold">
+                    <th className="hidden sm:table-cell py-3 px-2 sm:px-3 xl:px-4 text-[10px] sm:text-xs text-[#504440] tracking-wider uppercase font-semibold">
                       Configuration
                     </th>
-                    <th className="py-4 px-6 text-xs text-[#504440] tracking-wider uppercase font-semibold">
+                    <th className="hidden sm:table-cell py-3 px-2 sm:px-3 xl:px-4 text-[10px] sm:text-xs text-[#504440] tracking-wider uppercase font-semibold">
                       Location
                     </th>
-                    <th className="py-4 px-6 text-xs text-[#504440] tracking-wider uppercase font-semibold text-right">
+                    <th className="py-3 px-2 sm:px-3 xl:px-4 text-[10px] sm:text-xs text-[#504440] tracking-wider uppercase font-semibold text-right">
                       Status
                     </th>
                   </tr>
@@ -161,45 +161,45 @@ export default function DashboardPage({
                         }}
                         className="hover:bg-[#f6f3ee]/40 transition-colors cursor-pointer group"
                       >
-                        <td className="py-5 px-6 whitespace-nowrap">
-                          <div className="flex flex-col">
-                            <span className="text-sm text-[#090100] font-semibold group-hover:text-[#855230] transition-colors">
+                        <td className="py-4 px-2 sm:px-3 xl:px-4">
+                          <div className="flex min-w-0 flex-col">
+                            <span className="truncate text-xs sm:text-sm text-[#090100] font-semibold group-hover:text-[#855230] transition-colors">
                               {evt.dateFormatted || evt.date}
                             </span>
-                            <span className="text-xs text-[#504440]">
+                            <span className="truncate text-[10px] sm:text-xs text-[#504440]">
                               {evt.time}
                             </span>
                           </div>
                         </td>
-                        <td className="py-5 px-6">
-                          <div className="flex flex-col">
-                            <span className="text-sm text-[#090100] font-serif font-semibold group-hover:text-[#855230] transition-colors">
+                        <td className="py-4 px-2 sm:px-3 xl:px-4">
+                          <div className="flex min-w-0 flex-col">
+                            <span className="truncate text-xs sm:text-sm text-[#090100] font-serif font-semibold group-hover:text-[#855230] transition-colors">
                               {evt.eventName || evt.displayTitle}
                             </span>
-                            <span className="text-xs text-[#504440]">
+                            <span className="truncate text-[10px] sm:text-xs text-[#504440]">
                               {evt.customerName}
                             </span>
                           </div>
                         </td>
-                        <td className="py-5 px-6 whitespace-nowrap">
-                          <span className="text-sm text-[#1c1c19]">
+                        <td className="hidden sm:table-cell py-4 px-2 sm:px-3 xl:px-4">
+                          <span className="block truncate text-xs sm:text-sm text-[#1c1c19]">
                             {evt.duration}
                           </span>
                         </td>
-                        <td className="py-5 px-6">
-                          <div className="flex items-center gap-1.5 text-[#504440]">
-                            <span className="material-symbols-outlined text-[16px] opacity-70 text-[#855230]">
+                        <td className="hidden sm:table-cell py-4 px-2 sm:px-3 xl:px-4">
+                          <div className="flex min-w-0 items-center gap-1.5 text-[#504440]">
+                            <span className="material-symbols-outlined w-4 shrink-0 overflow-hidden text-[16px] opacity-70 text-[#855230]">
                               location_on
                             </span>
                             <span
-                              className="text-xs text-[#1c1c19] truncate max-w-[170px]"
+                              className="min-w-0 max-w-full truncate text-[10px] sm:text-xs text-[#1c1c19]"
                               title={evt.venueName}
                             >
                               {evt.venueName}
                             </span>
                           </div>
                         </td>
-                        <td className="py-5 px-6 text-right whitespace-nowrap">
+                        <td className="py-4 px-2 sm:px-3 xl:px-4 text-right">
                           <Badge
                             variant={
                               evt.status === "Pending"
@@ -223,7 +223,7 @@ export default function DashboardPage({
         </div>
 
         {/* Right Column: Recent Requests (4 cols) */}
-        <div className="lg:col-span-4 flex flex-col gap-4">
+        <div className="2xl:col-span-4 flex flex-col gap-4">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-baseline gap-2">
               <h2 className="text-xl text-[#090100] font-serif font-semibold">

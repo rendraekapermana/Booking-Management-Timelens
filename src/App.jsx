@@ -41,6 +41,7 @@ export default function App() {
   const [expenseToEdit, setExpenseToEdit] = useState(null);
   const [expenseBooking, setExpenseBooking] = useState(null);
   const [isNewBookingModalOpen, setIsNewBookingModalOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
@@ -157,6 +158,7 @@ export default function App() {
   }, []);
 
   const navigate = (viewId, param = null) => {
+    setIsSidebarOpen(false);
     setCurrentView(viewId);
     if (viewId === "add-expense") {
       setExpenseBooking(
@@ -381,32 +383,45 @@ export default function App() {
 
   // 3. MAIN DASHBOARD (HANYA BISA DIAKSES JIKA SUDAH LOGIN)
   return (
-    <div className="min-h-screen bg-[#fcf9f4] text-[#1c1c19] flex print:bg-white">
+    <div className="min-h-screen min-w-0 bg-[#fcf9f4] text-[#1c1c19] flex print:bg-white">
+      {isSidebarOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={() => setIsSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-[#090100]/40 lg:hidden"
+        />
+      )}
       <div className="print:hidden">
         <Sidebar
           currentView={currentView}
           onNavigate={navigate}
           user={currentUser} // Lempar data user ke Sidebar
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
           onLogout={async () => {
             await supabase.auth.signOut(); // Sign out dari Supabase
             setIsAuthenticated(false);
             setCurrentUser(null);
+            setIsSidebarOpen(false);
             navigate("login");
             showToast("Signed out of Timelens.");
           }}
         />
       </div>
 
-      <div className="pl-72 print:pl-0 min-h-screen flex flex-col flex-1 bg-[#fcf9f4] print:bg-white">
+      <div className="min-w-0 w-full lg:pl-72 print:pl-0 min-h-screen flex flex-col flex-1 bg-[#fcf9f4] print:bg-white">
         <div className="print:hidden">
           <Header
             currentView={currentView}
             onNavigate={navigate}
+            onToggleSidebar={() => setIsSidebarOpen((open) => !open)}
+            isSidebarOpen={isSidebarOpen}
             onOpenNewBooking={() => setIsNewBookingModalOpen(true)}
           />
         </div>
 
-        <main className="relative pt-16 print:pt-0 flex-1 w-full px-8 print:px-0 pb-12 print:pb-0">
+        <main className="relative min-w-0 pt-16 print:pt-0 flex-1 w-full px-4 sm:px-6 lg:px-8 print:px-0 pb-12 print:pb-0">
           {currentView === "dashboard" && (
             <DashboardPage
               bookings={bookings}
